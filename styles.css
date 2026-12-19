@@ -2336,10 +2336,16 @@ footer a:hover {
 .projects-stage-shell .proj-carousel { position:relative; overflow:hidden; }
 .projects-stage-shell .proj-carousel img { -webkit-user-drag:none; user-select:none; }
 .showcase-case-cue { bottom:12px; z-index:5; transform:translate(-50%,6px); }
-.projects-stage-shell .proj-carousel:hover .showcase-case-cue { opacity:1; transform:translate(-50%,0); }
 .projects-stage-shell .project-card.is-active .proj-carousel { cursor:pointer; }
 #projects.is-overview .projects-stage-shell .proj-card.project-card { cursor:default; }
 #projects.is-overview .projects-stage-shell .proj-carousel { cursor:pointer; }
+.projects-stage-shell .proj-card-top { top:1rem; left:1rem; }
+.projects-stage-shell .proj-card-top .proj-badge { background:#0b0b12; border-color:rgba(var(--accent-rgb),.55); box-shadow:0 2px 12px rgba(0,0,0,.55); }
+.projects-stage-shell .proj-thumb-frame { padding-top:3rem; }
+
+@media (hover:hover) and (pointer:fine) {
+  .projects-stage-shell .proj-carousel:hover .showcase-case-cue { opacity:1; transform:translate(-50%,0); }
+}
 
 .case-study-gallery { gap:1rem; }
 .case-study-gallery figure.carousel-item { flex:0 0 calc(50% - .5rem); width:calc(50% - .5rem); max-width:calc(50% - .5rem); }
@@ -2347,4 +2353,30 @@ footer a:hover {
 .case-study-close { top:1.25rem; right:1.25rem; }
 @media (max-width:768px) {
   #projects.is-overview .projects-stage-shell .proj-card-actions { flex-wrap:wrap; }
+  #projects .proj-card.project-card,
+  #projects .proj-card-content,
+  #projects .card-footer,
+  #projects .proj-carousel,
+  #showcaseDetails { min-width:0; max-width:100%; overflow:hidden; box-sizing:border-box; }
+  #projects .proj-card.project-card,
+  #showcaseDetails { padding-inline:1rem; }
+  #projects .proj-tags,
+  #projects .proj-card-actions,
+  #showcaseDetails .proj-tags,
+  #showcaseDetails .proj-card-actions { display:flex; flex-wrap:wrap; gap:.45rem; max-width:100%; box-sizing:border-box; }
+  #projects.is-overview .projects-stage-shell .proj-tags { flex-wrap:wrap; gap:.45rem; }
+  #projects .proj-tags li,
+  #showcaseDetails .proj-tags li { min-width:0; max-width:100%; box-sizing:border-box; }
+  #projects .proj-card-actions .btn,
+  #showcaseDetails .proj-card-actions .btn { max-width:100%; box-sizing:border-box; }
+  #projects .proj-note,
+  #caseStudyModal .proj-note { max-width:100%; width:fit-content; white-space:normal; box-sizing:border-box; word-break:break-word; overflow-wrap:anywhere; padding:.45rem .75rem; }
+  #caseStudyModal .case-study-header { width:100%; max-width:100%; padding-right:3.5rem; box-sizing:border-box; }
+  #caseStudyModal .case-study-header .proj-badge { max-width:100%; white-space:normal; box-sizing:border-box; overflow-wrap:anywhere; }
+  .projects-stage-shell .proj-thumb-frame { padding:3rem .85rem 1rem; }
+}
+@media (max-width:640px) {
+  .case-study-gallery { scroll-padding-inline:44px; }
+  .case-study-gallery figure.carousel-item { flex:0 0 100%; width:100%; max-width:100%; justify-content:center; }
+  .case-study-gallery .shot-trigger { width:100%; max-width:240px; margin-inline:auto; }
 }

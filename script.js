@@ -383,8 +383,9 @@
     let activeIndex = 0;
     const modulo = (n, length) => ((n % length) + length) % length;
 
-    function render() {
+    function updateActiveSlide(index = activeIndex) {
       if (!visibleCards.length) return;
+      activeIndex = modulo(index, visibleCards.length);
       const length = visibleCards.length;
       visibleCards.forEach((card, idx) => {
         const raw = modulo(idx - activeIndex, length);
@@ -418,7 +419,7 @@
         dot.setAttribute('role', 'tab');
         dot.setAttribute('aria-label', `Show ${$('.proj-card-title', card).textContent}`);
         dot.setAttribute('aria-selected', String(idx === activeIndex));
-        dot.addEventListener('click', () => { activeIndex = idx; render(); });
+        dot.addEventListener('click', () => updateActiveSlide(idx));
         return dot;
       }));
       if (counter) counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(length).padStart(2, '0')}`;
@@ -434,8 +435,7 @@
 
     function step(direction) {
       if (section.classList.contains('is-overview') || !visibleCards.length) return;
-      activeIndex = modulo(activeIndex + direction, visibleCards.length);
-      render();
+      updateActiveSlide(activeIndex + direction);
     }
     $('#showcasePrev')?.addEventListener('click', () => step(-1));
     $('#showcaseNext')?.addEventListener('click', () => step(1));
@@ -444,9 +444,11 @@
       if (expanded) grid.querySelector('.project-slide-duplicate')?.remove();
       toggle.setAttribute('aria-expanded', String(expanded));
       toggle.textContent = expanded ? '← Back to Showcase' : 'View All Projects ↗';
-      if (!expanded) render();
+      if (!expanded) updateActiveSlide(activeIndex);
     });
+    let suppressClickUntil = 0;
     grid.addEventListener('click', (event) => {
+      if (Date.now() < suppressClickUntil) return;
       const card = event.target.closest('.project-card');
       if (!card) return;
       if (section.classList.contains('is-overview')) {
@@ -461,7 +463,7 @@
         return;
       }
       const index = visibleCards.indexOf(card);
-      if (index >= 0) { activeIndex = index; render(); }
+      if (index >= 0) updateActiveSlide(index);
     });
     document.addEventListener('keydown', (event) => {
       const box = section.getBoundingClientRect();
@@ -474,10 +476,13 @@
     grid.addEventListener('touchend', (event) => {
       if (touchStartX === null) return;
       const delta = event.changedTouches[0].clientX - touchStartX;
-      if (Math.abs(delta) > 45) step(delta < 0 ? 1 : -1);
+      if (Math.abs(delta) > 45) {
+        updateActiveSlide(activeIndex + (delta < 0 ? 1 : -1));
+        suppressClickUntil = Date.now() + 500;
+      }
       touchStartX = null;
     }, { passive:true });
-    render();
+    updateActiveSlide(0);
   }
 
   /* ----------------------------------------------------------
