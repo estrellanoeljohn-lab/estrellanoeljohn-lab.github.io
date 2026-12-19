@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Shippori+Mincho:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=15">
-<script src="script.js?v=15" defer></script>
+<link rel="stylesheet" href="styles.css?v=19">
+<script src="script.js?v=19" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -64,18 +64,18 @@
 
 <section id="projects" aria-labelledby="projects-title">
 <div class="watermark" aria-hidden="true">領域展開</div>
-<h2 id="projects-title"><span class="section-num" aria-hidden="true">01</span>Projects</h2>
-<p class="sub">I build with the help of AI coding assistants such as Claude, Codex, and Gemini. I test what they produce, fix what breaks, and learn from it.</p>
-
-<!-- Interactive Filter Tabs -->
-<div class="project-filters" role="tablist" aria-label="Filter projects">
-  <button type="button" class="filter-tab active" role="tab" aria-selected="true" data-filter="all">All</button>
-  <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="live">Live Apps</button>
-  <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="academic">Capstone &amp; Academic</button>
+<div class="projects-heading-row">
+  <div class="projects-heading-copy">
+    <h2 id="projects-title"><span class="section-num" aria-hidden="true">01</span>Projects</h2>
+    <p class="sub">A collection of mobile apps, capstone systems, and live projects I've built.</p>
+    <p class="projects-context">I build with the help of AI coding assistants such as Claude, Codex, and Gemini. I test what they produce, fix what breaks, and learn from it.</p>
+  </div>
+  <button type="button" class="btn projects-view-toggle" id="projectsViewToggle" aria-expanded="false" aria-controls="projectGrid">View All Projects ↗</button>
 </div>
 
-<!-- Uniform 2-Column Grid -->
-<div class="proj-grid" id="projectGrid">
+<div class="projects-stage-shell" id="projectsStageShell">
+  <button type="button" class="showcase-arrow showcase-prev" id="showcasePrev" aria-label="Previous project">‹</button>
+  <div class="proj-grid" id="projectGrid" aria-label="Project showcase">
 
   <!-- Project 1: Medicare Track -->
   <article class="proj-card project-card" data-category="academic">
@@ -83,6 +83,7 @@
       <span class="proj-badge">Capstone · Team</span>
     </div>
     <div class="proj-carousel" data-carousel>
+      <span class="showcase-case-cue" aria-hidden="true">View Case Study · 4 Screens ↗</span>
       <button type="button" class="carousel-arrow carousel-prev" aria-label="Previous Medicare Track screenshots" data-dir="-1">‹</button>
       <div class="proj-thumb-frame proj-showcase carousel-track">
         <div class="showcase-screen carousel-item" data-index="0">
@@ -127,6 +128,7 @@
       <span class="proj-badge">Academic · Solo</span>
     </div>
     <div class="proj-carousel" data-carousel>
+      <span class="showcase-case-cue" aria-hidden="true">View Case Study · 4 Screens ↗</span>
       <button type="button" class="carousel-arrow carousel-prev" aria-label="Previous Takoyaki Ordering App screenshots" data-dir="-1">‹</button>
       <div class="proj-thumb-frame proj-showcase carousel-track">
         <div class="showcase-screen carousel-item" data-index="0">
@@ -170,6 +172,7 @@
       <span class="proj-badge proj-badge--live"><span class="badge-dot" aria-hidden="true"></span>Live</span>
     </div>
     <div class="proj-carousel" data-carousel>
+      <span class="showcase-case-cue" aria-hidden="true">View Case Study · 4 Screens ↗</span>
       <button type="button" class="carousel-arrow carousel-prev" aria-label="Previous RepTrail screenshots" data-dir="-1">‹</button>
       <div class="proj-thumb-frame proj-showcase carousel-track">
         <div class="showcase-screen carousel-item" data-index="0">
@@ -204,6 +207,7 @@
       <div class="proj-card-actions">
         <button type="button" class="btn primary proj-case-btn" data-modal="modal-reptrail" aria-haspopup="dialog">Case Study</button>
         <a class="btn" href="https://reptrail-8dd26.web.app" target="_blank" rel="noopener">Live App</a>
+        <a class="btn" href="https://github.com/estrellanoeljohn-lab/rep_trail" target="_blank" rel="noopener">Source Code</a>
       </div>
     </div>
   </article>
@@ -214,6 +218,7 @@
       <span class="proj-badge proj-badge--live"><span class="badge-dot" aria-hidden="true"></span>Live</span>
     </div>
     <div class="proj-carousel" data-carousel>
+      <span class="showcase-case-cue" aria-hidden="true">View Case Study · 4 Screens ↗</span>
       <button type="button" class="carousel-arrow carousel-prev" aria-label="Previous StudyPlanner screenshots" data-dir="-1">‹</button>
       <div class="proj-thumb-frame proj-showcase carousel-track">
         <div class="showcase-screen carousel-item" data-index="0">
@@ -248,11 +253,19 @@
       <div class="proj-card-actions">
         <button type="button" class="btn primary proj-case-btn" data-modal="modal-studyplanner" aria-haspopup="dialog">Case Study</button>
         <a class="btn" href="https://study-planner-25f5d.web.app" target="_blank" rel="noopener">Live App</a>
+        <a class="btn" href="https://github.com/estrellanoeljohn-lab/study-planner" target="_blank" rel="noopener">Source Code</a>
       </div>
     </div>
   </article>
 
 </div>
+  <button type="button" class="showcase-arrow showcase-next" id="showcaseNext" aria-label="Next project">›</button>
+</div>
+<div class="showcase-pagination" id="showcasePagination">
+  <div class="showcase-dots" id="showcaseDots" role="tablist" aria-label="Choose a project"></div>
+  <span class="showcase-counter" id="showcaseCounter" aria-live="polite">01 / 04</span>
+</div>
+<div class="showcase-details" id="showcaseDetails" aria-live="polite"></div>
 </section>
 
 <!-- ===================================================================

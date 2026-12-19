@@ -367,50 +367,121 @@
   }
 
   /* ----------------------------------------------------------
-     8. Project Category Filtering (data-category)
+     8. Project Coverflow Showcase
      ---------------------------------------------------------- */
-  function initProjectFilters() {
-    const filterTabs = $$('.filter-tab');
-    const cards = $$('.proj-card, .project-card');
-    if (!filterTabs.length || !cards.length) return;
+  function initProjectShowcase() {
+    const section = $('#projects');
+    const grid = $('#projectGrid');
+    const details = $('#showcaseDetails');
+    const dotsHost = $('#showcaseDots');
+    const counter = $('#showcaseCounter');
+    const toggle = $('#projectsViewToggle');
+    if (!section || !grid || !details || !dotsHost) return;
+    const cards = $$('.project-card', grid);
+    cards.forEach((card) => card.querySelectorAll('.proj-carousel img').forEach((img) => img.setAttribute('draggable', 'false')));
+    const visibleCards = cards;
+    let activeIndex = 0;
+    const modulo = (n, length) => ((n % length) + length) % length;
 
-    filterTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        if (tab.classList.contains('active')) return;
-
-        const filter = tab.dataset.filter;
-
-        filterTabs.forEach((t) => {
-          t.classList.remove('active');
-          t.setAttribute('aria-selected', 'false');
-        });
-        tab.classList.add('active');
-        tab.setAttribute('aria-selected', 'true');
-
-        cards.forEach((card) => {
-          const category = card.dataset.category;
-          const matches = filter === 'all' || category === filter;
-
-          if (matches) {
-            card.classList.remove('is-collapsed');
-            requestAnimationFrame(() => {
-              card.classList.remove('is-hidden');
-            });
-          } else {
-            card.classList.add('is-hidden');
-            setTimeout(() => {
-              if (card.classList.contains('is-hidden')) {
-                card.classList.add('is-collapsed');
-              }
-            }, 250);
-          }
-        });
+    function render() {
+      if (!visibleCards.length) return;
+      const length = visibleCards.length;
+      visibleCards.forEach((card, idx) => {
+        const raw = modulo(idx - activeIndex, length);
+        const offset = raw > Math.floor(length / 2) ? raw - length : raw;
+        card.dataset.offset = String(offset);
+        card.classList.toggle('is-active', offset === 0);
+        card.classList.toggle('is-neighbor', Math.abs(offset) === 1);
+        card.classList.toggle('is-outer', Math.abs(offset) >= 2);
+        card.setAttribute('aria-current', offset === 0 ? 'true' : 'false');
       });
+      grid.querySelector('.project-slide-duplicate')?.remove();
+      if (length === 4) {
+        const outerCard = visibleCards[modulo(activeIndex + 2, length)];
+        const duplicate = outerCard.cloneNode(true);
+        duplicate.classList.add('project-slide-duplicate', 'is-outer');
+        duplicate.classList.remove('is-active', 'is-neighbor');
+        duplicate.dataset.offset = '-2';
+        duplicate.setAttribute('aria-hidden', 'true');
+        duplicate.removeAttribute('aria-current');
+        duplicate.querySelector('.proj-card-top')?.setAttribute('aria-hidden', 'true');
+        duplicate.querySelector('.proj-card-content')?.remove();
+        duplicate.querySelector('.card-footer')?.remove();
+        duplicate.querySelector('.proj-carousel')?.removeAttribute('data-carousel');
+        duplicate.querySelectorAll('.carousel-arrow,.carousel-dots').forEach((control) => control.remove());
+        grid.append(duplicate);
+      }
+      dotsHost.replaceChildren(...visibleCards.map((card, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = `showcase-dot${idx === activeIndex ? ' active' : ''}`;
+        dot.setAttribute('role', 'tab');
+        dot.setAttribute('aria-label', `Show ${$('.proj-card-title', card).textContent}`);
+        dot.setAttribute('aria-selected', String(idx === activeIndex));
+        dot.addEventListener('click', () => { activeIndex = idx; render(); });
+        return dot;
+      }));
+      if (counter) counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(length).padStart(2, '0')}`;
+      const card = visibleCards[activeIndex];
+      const badge = $('.proj-card-top .proj-badge', card);
+      const title = $('.proj-card-title', card);
+      const description = $('.proj-card-desc', card);
+      const tags = $('.proj-tags', card);
+      const actions = $('.proj-card-actions', card);
+      details.replaceChildren();
+      [badge, title, description, tags, actions].forEach((node) => { if (node) details.append(node.cloneNode(true)); });
+    }
+
+    function step(direction) {
+      if (section.classList.contains('is-overview') || !visibleCards.length) return;
+      activeIndex = modulo(activeIndex + direction, visibleCards.length);
+      render();
+    }
+    $('#showcasePrev')?.addEventListener('click', () => step(-1));
+    $('#showcaseNext')?.addEventListener('click', () => step(1));
+    toggle?.addEventListener('click', () => {
+      const expanded = section.classList.toggle('is-overview');
+      if (expanded) grid.querySelector('.project-slide-duplicate')?.remove();
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.textContent = expanded ? '← Back to Showcase' : 'View All Projects ↗';
+      if (!expanded) render();
     });
+    grid.addEventListener('click', (event) => {
+      const card = event.target.closest('.project-card');
+      if (!card) return;
+      if (section.classList.contains('is-overview')) {
+        if (event.target.closest('button, a')) return;
+        const caseStudyButton = $('.proj-case-btn', card);
+        if (caseStudyButton) caseStudyButton.click();
+        return;
+      }
+      if (card.classList.contains('is-active')) {
+        const caseStudyButton = $('.proj-case-btn', card);
+        if (caseStudyButton) caseStudyButton.click();
+        return;
+      }
+      const index = visibleCards.indexOf(card);
+      if (index >= 0) { activeIndex = index; render(); }
+    });
+    document.addEventListener('keydown', (event) => {
+      const box = section.getBoundingClientRect();
+      if (section.classList.contains('is-overview') || $('#caseStudyModal.is-open') || $('#imageLightbox.is-open') || box.bottom <= 0 || box.top >= innerHeight || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+      if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); step(1); }
+    });
+    let touchStartX = null;
+    grid.addEventListener('touchstart', (event) => { touchStartX = event.changedTouches[0].clientX; }, { passive:true });
+    grid.addEventListener('touchend', (event) => {
+      if (touchStartX === null) return;
+      const delta = event.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(delta) > 45) step(delta < 0 ? 1 : -1);
+      touchStartX = null;
+    }, { passive:true });
+    render();
   }
 
   /* ----------------------------------------------------------
-     9. Horizontal 2-Phone Scrollable Carousels
+     9. Horizontal Screenshot Carousels
      ---------------------------------------------------------- */
   function initCarousels() {
     const carousels = $$('[data-carousel]');
@@ -528,7 +599,6 @@
     if (!modal || !closeBtn) return;
 
     const panels = $$('.case-study-panel', modal);
-    const triggers = $$('.proj-case-btn');
     let triggerSource = null;
 
     function openModal(panelId, triggerEl) {
@@ -593,13 +663,14 @@
       }, 260);
     }
 
-    triggers.forEach((btn) => {
-      btn.addEventListener('click', () => {
+    document.addEventListener('click', (event) => {
+      const btn = event.target.closest('.proj-case-btn');
+      if (btn) {
         const modalId = btn.dataset.modal;
         if (modalId) {
           openModal(modalId, btn);
         }
-      });
+      }
     });
 
     closeBtn.addEventListener('click', closeModal);
@@ -718,7 +789,7 @@
     initWatermarks();
     initHeroReticles();
     initNavHighlight();
-    initProjectFilters();
+    initProjectShowcase();
     initCarousels();
     initCaseStudyModal();
     initImageLightbox();
